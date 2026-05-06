@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NEC Sports Day</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root {
+  --green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;
+  --red:#E24B4A;--red-light:#FCEBEB;--red-dark:#501313;
+  --amber:#BA7517;--amber-light:#FAEEDA;--amber-dark:#412402;
+  --blue:#378ADD;--blue-light:#E6F1FB;--blue-dark:#042C53;
+  --gray-light:#F1EFE8;--gray-mid:#888780;--gray-dark:#2C2C2A;
+  --text:#1a1a18;--muted:#5F5E5A;--border:rgba(0,0,0,0.12);
+  --radius:12px;--radius-sm:8px;--bg:#f7f6f1;--surface:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:32px}
+header{background:var(--green-dark);color:#fff;padding:14px 18px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.logo{width:34px;height:34px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+header h1{font-size:15px;font-weight:600;line-height:1.2}
+header p{font-size:11px;opacity:.7}
+nav{display:flex;background:var(--surface);border-bottom:.5px solid var(--border);overflow-x:auto;position:sticky;top:58px;z-index:99}
+nav button{flex:1;min-width:72px;padding:11px 6px;font-size:11px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.active{color:var(--green-dark);border-bottom-color:var(--green)}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.card{background:var(--surface);border-radius:var(--radius);border:.5px solid var(--border);padding:14px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;margin-top:10px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:10px 12px;border:.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--bg);color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,.15)}
+.btn{display:block;width:100%;padding:13px;border-radius:var(--radius-sm);font-size:15px;font-weight:600;border:none;cursor:pointer;margin-top:10px;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn-green{background:var(--green);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-sm{padding:7px 13px;font-size:12px;width:auto;display:inline-block;margin-top:0}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green-dark)}
+.badge-red{background:var(--red-light);color:var(--red-dark)}
+.badge-amber{background:var(--amber-light);color:var(--amber-dark)}
+.badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+.badge-gray{background:var(--gray-light);color:var(--gray-dark)}
+.disc-check-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.disc-check-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;background:var(--bg)}
+.disc-check-item.chosen{background:var(--green-light);border-color:var(--green)}
+.disc-check-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}
+.disc-check-item .disc-label{flex:1}
+.disc-check-item .disc-label strong{display:block;font-size:14px}
+.disc-check-item .disc-label span{font-size:12px;color:var(--muted)}
+.player-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.player-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.player-card-header strong{font-size:14px;font-weight:600;display:block}
+.player-card-header .co{font-size:12px;color:var(--muted)}
+.player-disc-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:.5px solid var(--border);gap:8px}
+.player-disc-info{flex:1;min-width:0}
+.player-disc-info strong{font-size:13px;font-weight:500;display:block}
+.pin-inline{font-size:11px;color:var(--muted)}
+.pin-inline b{letter-spacing:4px;color:var(--green-dark);font-size:14px}
+.scan-area{background:var(--gray-dark);border-radius:var(--radius);overflow:hidden;position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#preview{width:100%;height:100%;object-fit:cover;display:block}
+.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.scan-frame{width:62%;aspect-ratio:1;border:2px solid rgba(255,255,255,.85);border-radius:8px;box-shadow:0 0 0 1000px rgba(0,0,0,.45)}
+#scanner-status{font-size:13px;color:var(--muted);text-align:center;padding:7px 0}
+.result-box{border-radius:var(--radius);padding:20px 14px;text-align:center;margin-top:14px}
+.result-box.allowed{background:var(--green-light);border:1.5px solid var(--green)}
+.result-box.blocked{background:var(--red-light);border:1.5px solid var(--red)}
+.result-box .icon{font-size:44px;margin-bottom:6px}
+.result-box h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.result-box.allowed h2{color:var(--green-dark)}
+.result-box.blocked h2{color:var(--red-dark)}
+.result-box p{font-size:13px;color:var(--muted)}
+.flash{animation:fa .4s ease}
+@keyframes fa{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* PIN pad */
+.pin-boxes{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
+.pin-box{width:52px;height:64px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--green-dark);transition:border-color .15s}
+.pin-box.active{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,.15)}
+.pin-box.filled{border-color:var(--green-dark)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto}
+.pin-key{padding:16px 0;border-radius:var(--radius-sm);border:.5px solid var(--border);background:var(--surface);font-size:20px;font-weight:600;cursor:pointer;color:var(--text);transition:background .1s,transform .1s}
+.pin-key:active{background:var(--gray-light);transform:scale(.95)}
+.pin-del{background:var(--amber-light);color:var(--amber-dark);border-color:transparent}
+.pin-ok{background:var(--green);color:#fff;border-color:transparent}
+.pin-ok:active{background:var(--green-dark)}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--gray-light);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat .num{font-size:26px;font-weight:700;color:var(--green-dark)}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab-btn{flex:1;padding:8px 4px;border-radius:var(--radius-sm);border:.5px solid var(--border);background:transparent;font-size:12px;cursor:pointer;color:var(--muted)}
+.tab-btn.active{background:var(--green-light);border-color:var(--green);color:var(--green-dark);font-weight:600}
+.list-item{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 0;border-bottom:.5px solid var(--border);gap:8px}
+.list-item:last-child{border-bottom:none}
+.list-item-main{flex:1;min-width:0}
+.list-item-main strong{display:block;font-size:14px;font-weight:500}
+.list-item-main span{font-size:12px;color:var(--muted)}
+.empty-state{text-align:center;padding:28px 16px;color:var(--muted);font-size:14px}
+#qr-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px}
+#qr-modal.open{display:flex}
+.qr-modal-box{background:#fff;border-radius:var(--radius);padding:22px 20px;max-width:310px;width:100%;text-align:center}
+.qr-modal-box h3{font-size:15px;font-weight:700;margin-bottom:2px;color:var(--green-dark)}
+.qr-modal-box .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.qr-modal-qr{display:inline-block;background:#fff;padding:8px;border-radius:6px;border:1px solid var(--border);margin-bottom:12px}
+.pin-display-modal{background:var(--green-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px}
+.pin-display-modal .lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.pin-display-modal .digits{font-size:34px;font-weight:700;letter-spacing:12px;color:var(--green-dark)}
+.qr-modal-nav{display:flex;gap:8px}
+.qr-modal-nav button{flex:1;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;border:none;cursor:pointer}
+.qr-btn-next{background:var(--green);color:#fff}
+.qr-btn-close{background:var(--gray-light);color:var(--gray-dark)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gray-dark);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:999;transition:transform .3s;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NEC</div>
+  <div>
+    <h1>NEC Sports Day</h1>
+    <p>Player Registration &amp; Check-in</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('register')">&#128203; Register</button>
+  <button onclick="showPage('players')">&#128100; Players</button>
+  <button onclick="showPage('scan')">&#128247; Verify</button>
+  <button onclick="showPage('report')">&#128202; Report</button>
+</nav>
+
+<!-- REGISTER -->
+<div id="page-register" class="page active">
+  <div class="card">
+    <div class="card-title">Player Details</div>
+    <label>Full Name</label>
+    <input id="r-name" placeholder="e.g. Tatenda Moyo">
+    <label>Company / Organisation</label>
+    <input id="r-company" placeholder="e.g. Boka Tobacco">
+    <label>Player Photo</label>
+    <input type="file" id="r-photo" accept="image/*">
+  </div>
+  <div class="card">
+    <div class="card-title">Select Disciplines (tick all that apply)</div>
+    <div id="reg-disc-list"><div class="empty-state" style="padding:14px">Add disciplines in the Players tab first.</div></div>
+    <button class="btn btn-green" onclick="registerPlayer()" style="margin-top:14px">&#10003; Register &amp; Generate QR Codes</button>
+  </div>
+</div>
+
+<!-- PLAYERS -->
+<div id="page-players" class="page">
+  <div class="card">
+    <div class="card-title">Add Discipline / Sport</div>
+    <label>Discipline Name</label>
+    <input id="d-name" placeholder="e.g. Football, 100m Sprint, Netball">
+    <label>Max Players (leave blank = unlimited)</label>
+    <input id="d-max" type="number" placeholder="e.g. 11" min="1">
+    <button class="btn btn-green" onclick="addDiscipline()">Add Discipline</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Disciplines</div>
+    <div id="disc-list"><div class="empty-state">No disciplines yet.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Registered Players</div>
+    <div id="player-list"><div class="empty-state">No players registered yet.</div></div>
+  </div>
+</div>
+
+<!-- SCAN / VERIFY -->
+<div id="page-scan" class="page">
+  <div class="card">
+    <div class="card-title">Scan QR at Event Gate</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Each player has a unique QR per discipline. Scan it to verify — duplicates are blocked automatically.</p>
+    <div class="scan-area">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="scan-overlay"><div class="scan-frame"></div></div>
+    </div>
+    <p id="scanner-status">Camera not started</p>
+    <button class="btn btn-green" id="cam-btn" onclick="startCamera()">Start Camera</button>
+    <button class="btn btn-outline" onclick="stopCamera()" style="margin-top:8px">Stop Camera</button>
+  </div>
+
+  <div id="scan-result"></div>
+
+  <div class="card">
+    <div class="card-title">Backup — 4-Digit PIN</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Use when QR scan fails. Enter the player's 4-digit PIN printed on their registration slip.</p>
+    <div class="pin-boxes">
+      <div class="pin-box" id="pb0"></div>
+      <div class="pin-box" id="pb1"></div>
+      <div class="pin-box" id="pb2"></div>
+      <div class="pin-box" id="pb3"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key pin-del" onclick="pinDel()">&#9003;</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key pin-ok" onclick="verifyPIN()">&#10003;</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="page-report" class="page">
+  <div class="stat-row" id="stats-row"></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('by-disc')">By Discipline</button>
+    <button class="tab-btn" onclick="switchTab('by-player')">By Player</button>
+    <button class="tab-btn" onclick="switchTab('blocked')">Blocked</button>
+  </div>
+  <div class="card"><div id="report-content"></div></div>
+  <button class="btn btn-outline" onclick="clearAll()" style="color:var(--red);margin-top:4px">&#128465; Clear All Data</button>
+</div>
+
+<!-- QR MODAL -->
+<div id="qr-modal">
+  <div class="qr-modal-box">
+    <h3 id="modal-title"></h3>
+    <div class="sub" id="modal-sub"></div>
+    <div class="qr-modal-qr" id="modal-qr"></div>
+    <div class="pin-display-modal">
+      <div class="lbl">Backup PIN (if QR fails)</div>
+      <div class="digits" id="modal-pin"></div>
+    </div>
+    <div class="qr-modal-nav">
+      <button class="qr-btn-close" onclick="closeModal()">Close</button>
+      <button class="qr-btn-next" id="modal-next" style="display:none" onclick="nextQR()">Next QR</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="qr-canvas" style="display:none"></canvas>
+<div id="toast"></div>
+
+<script type="module">
+// ═══════════════════════════════════════════════════════════════
+//  FIREBASE CONFIG — paste YOUR values from Firebase Console here
+//  (Project Settings → Your apps → SDK setup → Config object)
+// ═══════════════════════════════════════════════════════════════
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "PASTE_YOUR_API_KEY_HERE",
+  authDomain:        "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+  ...
+};
+
+const app  = initializeApp(firebaseConfig);
+const fsdb = getFirestore(app);
+const DB_DOC = doc(fsdb, "nec_sports", "main");
+
+// ── In-memory cache ──
+function fresh(){return{players:[],disciplines:[],entries:[],verifyLog:[]};}
+let db = fresh();
+
+// ── Show sync status in header ──
+function setSyncStatus(state){
+  let el = document.getElementById('sync-status');
+  if(!el){ el=document.createElement('span'); el.id='sync-status';
+    el.style.cssText='font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:600';
+    document.querySelector('header div').appendChild(el); }
+  const map={ok:['✓ Synced','background:#1D9E75;color:#fff'],saving:['↑ Saving…','background:#BA7517;color:#fff'],err:['⚠ Offline','background:#E24B4A;color:#fff'],loading:['⟳ Loading…','background:#378ADD;color:#fff']};
+  const[text,style]=map[state]||map.ok;
+  el.textContent=text; el.style.cssText='font-size:10px;padding:2px 7px;border-radius:10px;margin-left:8px;font-weight:600;'+style;
+}
+
+// ── Load from Firestore once, then listen for real-time changes ──
+async function loadDB(){
+  setSyncStatus('loading');
+  try{
+    const snap = await getDoc(DB_DOC);
+    if(snap.exists()) db = snap.data();
+    setSyncStatus('ok');
+  }catch(e){
+    console.warn('Firebase load failed, using local cache',e);
+    try{const loc=localStorage.getItem('nec_v2_cache');if(loc)db=JSON.parse(loc);}catch(_){}
+    setSyncStatus('err');
+  }
+  // Re-render everything after load
+  renderDiscList(); renderPlayerList(); renderRegDiscList(); renderReport();
+
+  // Real-time listener — updates all tabs when another device makes changes
+  onSnapshot(DB_DOC, (snap)=>{
+    if(snap.exists()){ db=snap.data(); }
+    renderDiscList(); renderPlayerList(); renderRegDiscList(); renderReport();
+    setSyncStatus('ok');
+  }, ()=>setSyncStatus('err'));
+}
+
+// ── Save to Firestore (+ local cache for offline fallback) ──
+async function saveDB(){
+  setSyncStatus('saving');
+  try{ localStorage.setItem('nec_v2_cache', JSON.stringify(db)); }catch(_){}
+  try{
+    await setDoc(DB_DOC, db);
+    setSyncStatus('ok');
+  }catch(e){
+    console.error('Save failed:',e);
+    setSyncStatus('err');
+    toast('⚠ Save failed — check connection');
+  }
+}
+
+// Kick off the initial load
+loadDB();
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    b.classList.toggle('active',['register','players','scan','report'][i]===name);
+  });
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='register')renderRegDiscList();
+  if(name==='players'){renderDiscList();renderPlayerList();}
+  if(name==='report')renderReport();
+  if(name!=='scan')stopCamera();
+  if(name==='scan'){pinReset();}
+}
+
+// QR value: NEC|entryId|playerId|discId
+function makeQR(eId,pId,dId){return 'NEC|'+eId+'|'+pId+'|'+dId;}
+function parseQR(v){const p=v.split('|');return(p.length===4&&p[0]==='NEC')?{eId:p[1],pId:p[2],dId:p[3]}:null;}
+
+// ── DISCIPLINES ──
+function addDiscipline(){
+  const name=document.getElementById('d-name').value.trim();
+  if(!name){toast('Enter discipline name');return;}
+  const max=parseInt(document.getElementById('d-max').value)||0;
+  db.disciplines.push({id:'D'+Date.now(),name,max});
+  saveDB();
+  document.getElementById('d-name').value='';
+  document.getElementById('d-max').value='';
+  renderDiscList();renderRegDiscList();
+  toast('Discipline added');
+}
+
+function removeDiscipline(id){
+  if(!confirm('Remove this discipline and related registrations?'))return;
+  db.disciplines=db.disciplines.filter(d=>d.id!==id);
+  db.entries=db.entries.filter(e=>e.dId!==id);
+  saveDB();renderDiscList();renderPlayerList();renderRegDiscList();
+  toast('Removed');
+}
+
+function renderDiscList(){
+  const el=document.getElementById('disc-list');
+  if(!db.disciplines.length){el.innerHTML='<div class="empty-state">No disciplines yet.</div>';return;}
+  el.innerHTML=db.disciplines.map(d=>{
+    const c=db.entries.filter(e=>e.dId===d.id).length;
+    const full=d.max&&c>=d.max;
+    return '<div class="list-item">'
+      +'<div class="list-item-main"><strong>'+d.name+'</strong>'
+      +'<span>'+c+' registered'+(d.max?' / max '+d.max:'')+'</span></div>'
+      +'<div style="display:flex;align-items:center;gap:6px">'
+      +'<span class="badge '+(full?'badge-red':'badge-green')+'">'+(full?'Full':'Open')+'</span>'
+      +'<button class="btn btn-outline btn-sm" style="color:var(--red);padding:5px 9px" onclick="removeDiscipline(\''+d.id+'\')">&#10005;</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function renderRegDiscList(){
+  const el=document.getElementById('reg-disc-list');
+  if(!db.disciplines.length){el.innerHTML='<div class="empty-state" style="padding:12px">Add disciplines in the Players tab first.</div>';return;}
+  el.innerHTML='<div class="disc-check-list">'+db.disciplines.map(d=>{
+    const c=db.entries.filter(e=>e.dId===d.id).length;
+    const full=d.max&&c>=d.max;
+    return '<label class="disc-check-item" id="dci-'+d.id+'" onclick="toggleItem(this)">'
+      +'<input type="checkbox" name="disc" value="'+d.id+'" '+(full?'disabled':'')
+      +' onclick="event.stopPropagation();toggleItem(this.closest(\'.disc-check-item\'))">'
+      +'<div class="disc-label"><strong>'+d.name+'</strong>'
+      +'<span>'+(d.max?c+'/'+d.max+' spots':c+' registered')+'</span></div>'
+      +(full?'<span class="badge badge-red">Full</span>':'')
+      +'</label>';
+  }).join('')+'</div>';
+}
+
+function toggleItem(el){
+  const cb=el.querySelector('input[type=checkbox]');
+  if(cb.disabled)return;
+  cb.checked=!cb.checked;
+  el.classList.toggle('chosen',cb.checked);
+}
+
+
+function fileToBase64(file){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = e => {
+      img.src = e.target.result;
+    };
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const maxWidth = 300;
+      const scale = maxWidth / img.width;
+
+      canvas.width = maxWidth;
+      canvas.height = img.height * scale;
+
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── REGISTER ──
+async function registerPlayer(){
+  const name=document.getElementById('r-name').value.trim();
+  const photoInput=document.getElementById('r-photo');
+  let photo=null;
+  if(photoInput && photoInput.files[0]){photo=await fileToBase64(photoInput.files[0]);}
+  const company=document.getElementById('r-company').value.trim();
+  if(!name||!company){toast('Enter name and company');return;}
+  const checked=[...document.querySelectorAll('input[name=disc]:checked')].map(i=>i.value);
+  if(!checked.length){toast('Select at least one discipline');return;}
+
+  let player=db.players.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.company.toLowerCase()===company.toLowerCase());
+  if(!player){player={id:'P'+Date.now(),name,company,photo};db.players.push(player);}
+
+  const newEntries=[];const skipped=[];
+  checked.forEach(dId=>{
+    const disc=db.disciplines.find(d=>d.id===dId);if(!disc)return;
+    if(db.entries.find(e=>e.pId===player.id&&e.dId===dId)){skipped.push(disc.name);return;}
+    const c=db.entries.filter(e=>e.dId===dId).length;
+    if(disc.max&&c>=disc.max){skipped.push(disc.name+' (full)');return;}
+    // generate unique 4-digit PIN — retry if collision
+    let pin,tries=0;
+    do{pin=String(Math.floor(1000+Math.random()*9000));tries++;}
+    while(db.entries.find(e=>e.pin===pin)&&tries<50);
+    const entry={id:'E'+Date.now()+Math.random().toString(36).slice(2,5),pId:player.id,dId,pin,time:Date.now(),used:false,usedAt:null};
+    db.entries.push(entry);
+    newEntries.push({entry,disc});
+  });
+  saveDB();
+
+  if(!newEntries.length){toast(skipped.length?'Already registered or full: '+skipped.join(', '):'Nothing registered');return;}
+  document.getElementById('r-name').value='';
+  document.getElementById('r-company').value='';
+  if(document.getElementById('r-photo'))document.getElementById('r-photo').value='';
+  document.querySelectorAll('input[name=disc]').forEach(i=>{i.checked=false;});
+  document.querySelectorAll('.disc-check-item').forEach(el=>el.classList.remove('chosen'));
+  renderRegDiscList();
+  if(skipped.length)toast('Skipped: '+skipped.join(', '));
+  startQRShow(player,newEntries);
+}
+
+// ── QR MODAL ──
+let _queue=[],_qi=0,_modalQR=null;
+
+function startQRShow(player,entries){
+  _queue=entries.map(function(x){return{player:x.entry&&player,entry:x.entry,disc:x.disc,p:player};});
+  // fix: entries is array of {entry,disc}, player is separate
+  _queue=entries.map(function(obj){return{player:player,entry:obj.entry,disc:obj.disc};});
+  _qi=0;showQR();
+}
+
+function showQR(){
+  if(_qi>=_queue.length){closeModal();return;}
+  const item=_queue[_qi];
+  const player=item.player;const entry=item.entry;const disc=item.disc;
+  const val=makeQR(entry.id,player.id,disc.id);
+  document.getElementById('modal-title').textContent=player.name;
+  document.getElementById('modal-sub').textContent=player.company+' — '+disc.name;
+  document.getElementById('modal-pin').textContent=entry.pin;
+  const qrDiv=document.getElementById('modal-qr');
+  qrDiv.innerHTML='';
+  if(_modalQR){try{_modalQR.clear();}catch(e){}}
+  _modalQR=new QRCode(qrDiv,{text:val,width:190,height:190,colorDark:'#085041',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  const nextBtn=document.getElementById('modal-next');
+  if(_queue.length>1&&_qi<_queue.length-1){
+    nextBtn.style.display='block';
+    nextBtn.textContent='Next QR ('+((_qi+2))+'/'+_queue.length+') \u2192';
+  }else{
+    nextBtn.style.display='none';
+  }
+  document.getElementById('qr-modal').classList.add('open');
+}
+
+function nextQR(){_qi++;showQR();}
+function closeModal(){document.getElementById('qr-modal').classList.remove('open');_queue=[];_qi=0;}
+
+function openEntryQR(eId){
+  const entry=db.entries.find(e=>e.id===eId);if(!entry)return;
+  const player=db.players.find(p=>p.id===entry.pId);
+  const disc=db.disciplines.find(d=>d.id===entry.dId);
+  if(!player||!disc)return;
+  _queue=[{player,entry,disc}];_qi=0;showQR();
+  document.getElementById('modal-next').style.display='none';
+}
+
+// ── PLAYER LIST ──
+function renderPlayerList(){
+  const el=document.getElementById('player-list');
+  if(!db.players.length){el.innerHTML='<div class="empty-state">No players registered yet.</div>';return;}
+  el.innerHTML=db.players.map(p=>{
+    const entries=db.entries.filter(e=>e.pId===p.id);
+    const rows=entries.map(e=>{
+      const d=db.disciplines.find(x=>x.id===e.dId);
+      if(!d)return'';
+      return '<div class="player-disc-row">'
+        +'<div class="player-disc-info">'
+        +'<strong>'+d.name+'</strong>'
+        +'<span class="pin-inline">PIN: <b>'+e.pin+'</b></span>'
+        +'</div>'
+        +'<button class="btn btn-outline btn-sm" style="font-size:11px;padding:5px 9px;flex-shrink:0" onclick="openEntryQR(\''+e.id+'\')">&#128241; QR</button>'
+        +'</div>';
+    }).join('');
+    return '<div class="player-card">'
+      +'<div class="player-card-header">'
+      +'<div style="display:flex;align-items:center;gap:10px">'+(p.photo?'<img src="'+p.photo+'" style="width:40px;height:40px;border-radius:50%;object-fit:cover">':'')+'<div><strong>'+p.name+'</strong><span class="co">'+p.company+'</span></div></div>'
+      +'<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'
+      +'<span class="badge badge-blue">'+entries.length+'</span>'
+      +'<button class="btn btn-outline btn-sm" style="color:var(--red);padding:5px 9px" onclick="removePlayer(\''+p.id+'\')">&#10005;</button>'
+      +'</div></div>'
+      +(rows||'<span style="font-size:12px;color:var(--muted)">No disciplines</span>')
+      +'</div>';
+  }).join('');
+}
+
+function removePlayer(id){
+  if(!confirm('Remove player and all their registrations?'))return;
+  db.players=db.players.filter(p=>p.id!==id);
+  db.entries=db.entries.filter(e=>e.pId!==id);
+  saveDB();renderPlayerList();renderDiscList();renderRegDiscList();
+  toast('Player removed');
+}
+
+// ── VERIFY QR ──
+function verifyQR(val){
+  val=val.trim();
+  const parsed=parseQR(val);
+  const time=Date.now();
+  if(!parsed){
+    showResult({ok:false,reason:'Invalid QR — not generated by this system.'});
+    db.verifyLog.push({time,result:'invalid'});saveDB();return;
+  }
+  const eId=parsed.eId,pId=parsed.pId,dId=parsed.dId;
+  const entry=db.entries.find(e=>e.id===eId);
+  const player=db.players.find(p=>p.id===pId);
+  const disc=db.disciplines.find(d=>d.id===dId);
+  if(!entry||!player||!disc){
+    showResult({ok:false,reason:'QR not found in registry. Player or discipline may have been removed.'});
+    db.verifyLog.push({time,result:'not_found'});saveDB();return;
+  }
+  if(entry.pId!==pId||entry.dId!==dId){
+    showResult({ok:false,reason:'QR data mismatch — code may have been tampered with.'});
+    db.verifyLog.push({time,eId,result:'tampered'});saveDB();return;
+  }
+  if(entry.used){
+    const ua=new Date(entry.usedAt).toLocaleTimeString();
+    showResult({ok:false,reason:'Already checked in at '+ua+'. Duplicate attempt blocked.',player,disc});
+    db.verifyLog.push({time,eId,pId,dId,result:'duplicate'});saveDB();return;
+  }
+  entry.used=true;entry.usedAt=time;
+  db.verifyLog.push({time,eId,pId,dId,result:'admitted',method:'qr'});saveDB();
+  showResult({ok:true,player,disc});
+}
+
+// ── VERIFY PIN ──
+let _pin='';
+
+function pinReset(){
+  _pin='';
+  for(let i=0;i<4;i++){
+    const b=document.getElementById('pb'+i);
+    if(b){b.textContent='';b.className='pin-box';}
+  }
+  if(document.getElementById('pb0'))document.getElementById('pb0').classList.add('active');
+}
+
+function pinKey(d){
+  if(_pin.length>=4)return;
+  _pin+=d;
+  const idx=_pin.length-1;
+  const box=document.getElementById('pb'+idx);
+  if(box){box.textContent=d;box.classList.remove('active');box.classList.add('filled');}
+  if(_pin.length<4){
+    const next=document.getElementById('pb'+_pin.length);
+    if(next)next.classList.add('active');
+  }
+  if(_pin.length===4)verifyPIN();
+}
+
+function pinDel(){
+  if(!_pin.length)return;
+  const idx=_pin.length-1;
+  const box=document.getElementById('pb'+idx);
+  if(box){box.textContent='';box.classList.remove('filled');box.classList.add('active');}
+  if(idx>0){
+    const prev=document.getElementById('pb'+(idx));
+    if(prev)prev.classList.remove('active');
+  }
+  _pin=_pin.slice(0,-1);
+}
+
+function verifyPIN(){
+  if(_pin.length!==4){toast('Enter all 4 digits');return;}
+  const pin=_pin;
+  pinReset();
+  const time=Date.now();
+  // Find entry matching this PIN
+  const entry=db.entries.find(e=>e.pin===pin);
+  if(!entry){
+    showResult({ok:false,reason:'PIN '+pin+' not found. Check the number and try again.'});
+    db.verifyLog.push({time,result:'invalid_pin',pin});saveDB();return;
+  }
+  const player=db.players.find(p=>p.id===entry.pId);
+  const disc=db.disciplines.find(d=>d.id===entry.dId);
+  if(!player||!disc){
+    showResult({ok:false,reason:'Registration data missing. Player or discipline may have been removed.'});
+    db.verifyLog.push({time,result:'not_found',pin});saveDB();return;
+  }
+  if(entry.used){
+    const ua=new Date(entry.usedAt).toLocaleTimeString();
+    showResult({ok:false,reason:'PIN already used at '+ua+'. Duplicate entry blocked.',player,disc});
+    db.verifyLog.push({time,result:'duplicate',pin,pId:player.id,dId:disc.id});saveDB();return;
+  }
+  entry.used=true;entry.usedAt=time;
+  db.verifyLog.push({time,result:'admitted',method:'pin',pin,pId:player.id,dId:disc.id});saveDB();
+  showResult({ok:true,player,disc,method:'PIN'});
+}
+
+function showResult(r){
+  const el=document.getElementById('scan-result');
+  if(r.ok){
+    el.innerHTML='<div class="result-box allowed flash">'
+      +'<div class="icon">&#9989;</div><h2>ADMITTED</h2>'
+      +'<p><strong>'+r.player.name+'</strong><br>'+r.player.company+'<br>&#10003; Registered for <strong>'+r.disc.name+'</strong>'
+      +(r.method?' <span style="font-size:11px;opacity:.7">(via '+r.method+')</span>':'')+'</p>'
+      +'</div>';
+  }else{
+    el.innerHTML='<div class="result-box blocked flash">'
+      +'<div class="icon">&#128683;</div><h2>BLOCKED</h2>'
+      +'<p>'+r.reason+(r.player?'<br><strong>'+r.player.name+'</strong>'+(r.disc?' — '+r.disc.name:''):'')+'</p>'
+      +'</div>';
+  }
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML='';},7000);
+}
+
+// ── CAMERA ──
+let stream=null,scanLoop=null,lastScan=0;
+async function startCamera(){
+  if(stream)return;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:720}}});
+    const video=document.getElementById('preview');
+    video.srcObject=stream;await video.play();
+    document.getElementById('scanner-status').textContent='Scanning\u2026 hold QR steady';
+    document.getElementById('cam-btn').textContent='\u25CF Active';
+    startScanLoop();
+  }catch(e){
+    document.getElementById('scanner-status').textContent='Camera error \u2014 use PIN below';
+    toast('Camera denied');
+  }
+}
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(scanLoop){cancelAnimationFrame(scanLoop);scanLoop=null;}
+  const v=document.getElementById('preview');if(v)v.srcObject=null;
+  document.getElementById('scanner-status').textContent='Camera stopped';
+  document.getElementById('cam-btn').textContent='Start Camera';
+}
+function startScanLoop(){
+  const video=document.getElementById('preview');
+  const canvas=document.getElementById('qr-canvas');
+  const ctx=canvas.getContext('2d');
+  function tick(){
+    if(!stream)return;
+    if(video.readyState===video.HAVE_ENOUGH_DATA){
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+      ctx.drawImage(video,0,0);
+      const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const code=jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+      if(code&&Date.now()-lastScan>4000){lastScan=Date.now();verifyQR(code.data);}
+    }
+    scanLoop=requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// ── REPORT ──
+let curTab='by-disc';
+function renderReport(){
+  const admitted=db.verifyLog.filter(v=>v.result==='admitted').length;
+  const blocked=db.verifyLog.filter(v=>v.result!=='admitted').length;
+  document.getElementById('stats-row').innerHTML=
+    '<div class="stat"><div class="num">'+db.players.length+'</div><div class="lbl">Players</div></div>'
+    +'<div class="stat"><div class="num">'+db.entries.length+'</div><div class="lbl">Registrations</div></div>'
+    +'<div class="stat"><div class="num">'+admitted+'</div><div class="lbl">Admitted</div></div>'
+    +'<div class="stat"><div class="num">'+blocked+'</div><div class="lbl">Blocked</div></div>';
+  switchTab(curTab);
+}
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['by-disc','by-player','blocked'][i]===tab));
+  const el=document.getElementById('report-content');
+  if(tab==='by-disc'){
+    if(!db.disciplines.length){el.innerHTML='<div class="empty-state">No disciplines.</div>';return;}
+    el.innerHTML=db.disciplines.map(d=>{
+      const ents=db.entries.filter(e=>e.dId===d.id);
+      const adm=ents.filter(e=>e.used).length;
+      return '<div class="list-item"><div class="list-item-main">'
+        +'<strong>'+d.name+'</strong>'
+        +'<span>'+ents.length+' registered &middot; '+adm+' admitted'+(d.max?' &middot; max '+d.max:'')+'</span>'
+        +'<div style="margin-top:4px">'+ents.map(e=>{
+          const p=db.players.find(x=>x.id===e.pId);
+          return p?'<span class="badge '+(e.used?'badge-green':'badge-gray')+'" style="margin:2px;font-size:10px">'+p.name+(e.used?' \u2713':'')+'</span>':'';
+        }).join('')+'</div>'
+        +'</div></div>';
+    }).join('');
+  }
+  if(tab==='by-player'){
+    if(!db.players.length){el.innerHTML='<div class="empty-state">No players.</div>';return;}
+    el.innerHTML=db.players.map(p=>{
+      const ents=db.entries.filter(e=>e.pId===p.id);
+      return '<div class="list-item"><div class="list-item-main">'
+        +'<strong>'+p.name+'</strong><span>'+p.company+'</span>'
+        +'<div style="margin-top:4px">'+ents.map(e=>{
+          const d=db.disciplines.find(x=>x.id===e.dId);
+          return d?'<span class="badge '+(e.used?'badge-green':'badge-amber')+'" style="margin:2px;font-size:10px">'+d.name+(e.used?' \u2713':'')+'</span>':'';
+        }).join('')+'</div>'
+        +'</div><span class="badge badge-blue">'+ents.length+'</span></div>';
+    }).join('');
+  }
+  if(tab==='blocked'){
+    const bad=db.verifyLog.filter(v=>v.result!=='admitted');
+    if(!bad.length){el.innerHTML='<div class="empty-state">No blocked attempts.</div>';return;}
+    const labels={duplicate:'Duplicate',not_found:'Not found',invalid:'Invalid QR',tampered:'Tampered',invalid_pin:'Wrong PIN'};
+    el.innerHTML=[...bad].reverse().map(v=>{
+      const p=db.players.find(x=>x.id===v.pId);
+      const d=db.disciplines.find(x=>x.id===v.dId);
+      return '<div class="list-item"><div class="list-item-main">'
+        +'<strong>'+(p?p.name:'Unknown')+'</strong>'
+        +'<span>'+(d?d.name:'\u2014')+' &middot; '+new Date(v.time).toLocaleTimeString()+'</span>'
+        +'</div><span class="badge badge-red">'+(labels[v.result]||v.result)+'</span></div>';
+    }).join('');
+  }
+}
+
+function clearAll(){
+  if(!confirm('Clear ALL data? Cannot be undone.'))return;
+  db=fresh();saveDB();
+  renderDiscList();renderPlayerList();renderRegDiscList();renderReport();
+  toast('All data cleared');
+}
+
+pinReset();
+</script>
+</body>
+</html>
